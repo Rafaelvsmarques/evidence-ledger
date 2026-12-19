@@ -16,7 +16,9 @@ def password(env: str, prompt: str, confirm: bool = False) -> str:
         return os.environ[env]
     # Sem terminal, use uma variável de ambiente de teste. Não peça uma senha
     # por entrada redirecionada, pois getpass pode acabar exibindo o texto.
-    if not sys.stdin.isatty():
+    # No Windows, NUL pode parecer um dispositivo de terminal. Uma saída
+    # de erro redirecionada também indica que o prompt interativo não é seguro.
+    if not sys.stdin.isatty() or not sys.stderr.isatty():
         raise LedgerError("Informe EVIDENCE_LEDGER_PASSWORD em ambiente automatizado ou use um terminal interativo.")
     value = getpass.getpass(prompt)
     if confirm and value != getpass.getpass("Confirm password: "):

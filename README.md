@@ -118,3 +118,6 @@ See [architecture and business use case](docs/ARCHITECTURE.md), [security policy
 ## Revisão incremental V5 — 19/12/2026
 
 Corrigido o encerramento da CLI quando a senha não é fornecida em ambiente automatizado. O comando informa como usar o terminal ou a variável de ambiente sem expor uma senha nem criar o banco. Regressão incluída: 16 testes locais aprovados. A revisão é técnica e parcial; não representa certificação, auditoria de segurança integral ou autoria exclusivamente humana.
+
+
+Na validação Windows, a primeira revisão apresentou cancelamento quando NUL foi interpretado como dispositivo de console. O tratamento exige também stderr interativo, e o novo teste de regressão usa timeout. 17 testes passaram localmente no Linux; o resultado Windows depende do workflow deste novo commit.

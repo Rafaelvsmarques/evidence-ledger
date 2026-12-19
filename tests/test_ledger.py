@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from evidence_ledger.ledger import AccessDenied, Ledger, LedgerError, MAX_BYTES
 
@@ -161,6 +162,17 @@ class LedgerTests(unittest.TestCase):
 
 
 class CliIntegrationTest(unittest.TestCase):
+    def test_terminal_like_input_with_redirected_output(self):
+        """O Windows pode considerar NUL um dispositivo de console."""
+        from evidence_ledger.__main__ import password
+        with patch.dict(os.environ, {}, clear=True), \
+             patch("sys.stdin.isatty", return_value=True), \
+             patch("sys.stderr.isatty", return_value=False), \
+             patch("getpass.getpass") as get_password:
+            with self.assertRaises(LedgerError):
+                password("EVIDENCE_LEDGER_PASSWORD", "Password: ")
+            get_password.assert_not_called()
+
     def test_noninteractive_password_missing(self):
         """Uma execução automatizada sem senha deve falhar sem traceback."""
         with tempfile.TemporaryDirectory() as directory:
@@ -170,7 +182,7 @@ class CliIntegrationTest(unittest.TestCase):
             result = subprocess.run(
                 [sys.executable, "-m", "evidence_ledger", "--db", str(db),
                  "init", "--admin", "demo"],
-                stdin=subprocess.DEVNULL, capture_output=True, text=True, env=env,
+                stdin=subprocess.DEVNULL, capture_output=True, text=True, env=env, timeout=20,
             )
             self.assertEqual(result.returncode, 1)
             self.assertIn("EVIDENCE_LEDGER_PASSWORD", result.stderr)
