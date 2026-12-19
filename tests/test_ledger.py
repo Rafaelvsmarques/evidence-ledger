@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import closing
 import hashlib
 import json
 import os
@@ -36,7 +37,8 @@ class LedgerTests(unittest.TestCase):
                                     {"case": "FICTIONAL-001", "format": "text"})
 
     def manipulate_db(self, sql, args=()):
-        with sqlite3.connect(self.db) as con:
+        # Transaction scopes do not close SQLite connections; Windows locks the file.
+        with closing(sqlite3.connect(self.db)) as con, con:
             con.execute(sql, args)
 
     def test_registration_hash_and_no_raw_content_in_report(self):
@@ -181,7 +183,7 @@ class CliIntegrationTest(unittest.TestCase):
             report = command("--user", "admin", "report")
             self.assertTrue(report["integrity"]["valid"])
             self.assertEqual(report["evidence"][0]["custodian"], "Analyst")
-            with sqlite3.connect(db) as con:
+            with closing(sqlite3.connect(db)) as con, con:
                 con.execute("UPDATE evidence SET content=?", (b"tampered",))
             checked = command("--user", "admin", "verify", expected=2)
             self.assertFalse(checked["valid"])
