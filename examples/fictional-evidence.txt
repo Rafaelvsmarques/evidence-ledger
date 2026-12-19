@@ -1,0 +1,4 @@
+SYNTHETIC DEMONSTRATION ONLY
+Fictional incident LAB-001
+Example note: a test application's simulated timeout was resolved.
+No real people, customers, judicial records, devices or personal data.

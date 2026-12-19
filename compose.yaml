@@ -1,0 +1,10 @@
+services:
+  ledger:
+    build: .
+    stdin_open: true
+    tty: true
+    volumes:
+      - ledger-data:/data
+      - ./examples:/examples:ro
+volumes:
+  ledger-data:
