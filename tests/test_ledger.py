@@ -15,7 +15,7 @@ from unittest.mock import patch
 from evidence_ledger.ledger import AccessDenied, Ledger, LedgerError, MAX_BYTES
 
 
-# Test-only passwords for temporary databases. Never used outside tests.
+# Senhas fictícias exclusivas de testes para bancos temporários.
 PASSWORD = "temporary-test-password"
 SOURCE = b"Synthetic evidence for fictional case E-001\n"
 
@@ -38,7 +38,7 @@ class LedgerTests(unittest.TestCase):
                                     {"case": "FICTIONAL-001", "format": "text"})
 
     def manipulate_db(self, sql, args=()):
-        # Transaction scopes do not close SQLite connections; Windows locks the file.
+        # A transação não fecha a conexão SQLite; no Windows, o arquivo pode ficar bloqueado.
         with closing(sqlite3.connect(self.db)) as con, con:
             con.execute(sql, args)
 
@@ -119,7 +119,7 @@ class LedgerTests(unittest.TestCase):
         self.assertFalse(self.ledger.verify(self.admin)["valid"])
 
     def test_missing_evidence_detected(self):
-        # SQLite foreign keys are per connection. This deliberately simulates direct-file tampering.
+        # As chaves estrangeiras SQLite são por conexão; este teste simula adulteração direta do arquivo.
         self.register()
         self.manipulate_db("DELETE FROM evidence")
         result = self.ledger.verify(self.admin)
@@ -152,7 +152,7 @@ class LedgerTests(unittest.TestCase):
         self.assertTrue(self.ledger.verify_file(self.admin, eid, self.source)["matches"])
         self.source.write_bytes(b"changed source")
         self.assertFalse(self.ledger.verify_file(self.admin, eid, self.source)["matches"])
-        # Stored evidence is unaffected by modification of the original.
+        # A evidência armazenada não é afetada pela alteração do arquivo original.
         self.assertTrue(self.ledger.verify(self.admin)["valid"])
 
     def test_role_tampering_detected(self):

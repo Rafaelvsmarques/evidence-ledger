@@ -133,7 +133,7 @@ class Ledger:
                     ledger._append(admin, "user.created", None,
                                    {"username": admin, "role": "admin"})
         except Exception:
-            # Only remove the exclusively-created file on failed initialization.
+            # Se a inicialização falhar, remova somente o arquivo criado por esta operação.
             path.unlink(missing_ok=True)
             raise
 
@@ -228,7 +228,7 @@ class Ledger:
             raise LedgerError("select a local regular file")
         custodian = _text(custodian, "custodian", 120)
         metadata = _metadata(metadata)
-        # Read at most one byte beyond the permitted size, even if file grows.
+        # Leia no máximo um byte além do limite permitido, mesmo se o arquivo aumentar.
         with source.open("rb") as stream:
             content = stream.read(MAX_BYTES + 1)
         if not 0 < len(content) <= MAX_BYTES:
@@ -266,7 +266,7 @@ class Ledger:
             row = self._record(evidence_id)
             if row["custodian"] == custodian:
                 raise LedgerError("new custodian must differ")
-            # Refuse transfers on corrupted records or audit trails.
+            # Bloqueie a transferência quando houver inconsistência nos registros ou na trilha de auditoria.
             self._require_integrity()
             payload = {"from": row["custodian"], "to": custodian, "reason": reason}
             self.conn.execute("UPDATE evidence SET custodian=? WHERE id=?", (custodian, evidence_id))
@@ -352,7 +352,7 @@ class Ledger:
 
     def verify(self, token: str) -> dict:
         self._require(token)
-        # One read transaction provides a consistent SQLite snapshot.
+        # Uma única transação de leitura mantém a visão consistente do banco SQLite.
         self.conn.execute("BEGIN")
         try:
             return self._verify()
