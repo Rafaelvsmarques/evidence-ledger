@@ -113,3 +113,8 @@ All 15 local tests passed on Python 3.12.16, including a real CLI integration te
 The database is not encrypted. Anyone with write access to the SQLite file could rewrite all records and recompute the chain. Keep data on a restricted local filesystem, never commit it, and consider independent signed/timestamped anchors in a later design. Read operations are not audited. The current UTC timestamp comes from the host clock, not a trusted timestamp authority.
 
 See [architecture and business use case](docs/ARCHITECTURE.md), [security policy](SECURITY.md), [roadmap](ROADMAP.md), [interview guide](INTERVIEW_GUIDE.md), and [AI-assisted development disclosure](AI_USAGE.md).
+
+
+## Revisão incremental V5 — 19/12/2026
+
+Corrigido o encerramento da CLI quando a senha não é fornecida em ambiente automatizado. O comando informa como usar o terminal ou a variável de ambiente sem expor uma senha nem criar o banco. Regressão incluída: 16 testes locais aprovados. A revisão é técnica e parcial; não representa certificação, auditoria de segurança integral ou autoria exclusivamente humana.

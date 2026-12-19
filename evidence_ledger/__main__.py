@@ -1,4 +1,4 @@
-"""Command-line entry point. No third-party packages required."""
+"""Interface de linha de comando do laboratório de evidências fictícias."""
 from __future__ import annotations
 
 import argparse
@@ -14,6 +14,10 @@ from .ledger import Ledger, LedgerError
 def password(env: str, prompt: str, confirm: bool = False) -> str:
     if env in os.environ:
         return os.environ[env]
+    # Sem terminal, use uma variável de ambiente de teste. Não peça uma senha
+    # por entrada redirecionada, pois getpass pode acabar exibindo o texto.
+    if not sys.stdin.isatty():
+        raise LedgerError("Informe EVIDENCE_LEDGER_PASSWORD em ambiente automatizado ou use um terminal interativo.")
     value = getpass.getpass(prompt)
     if confirm and value != getpass.getpass("Confirm password: "):
         raise LedgerError("passwords do not match")
@@ -89,6 +93,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "report" and not result["integrity"]["valid"]:
             return 2
         return 0
+    except (KeyboardInterrupt, EOFError):
+        print("Operação cancelada: senha não fornecida.", file=sys.stderr)
+        return 130
     except (LedgerError, ValueError, OSError, sqlite3.Error) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

@@ -161,6 +161,22 @@ class LedgerTests(unittest.TestCase):
 
 
 class CliIntegrationTest(unittest.TestCase):
+    def test_noninteractive_password_missing(self):
+        """Uma execução automatizada sem senha deve falhar sem traceback."""
+        with tempfile.TemporaryDirectory() as directory:
+            env = {key: value for key, value in os.environ.items()
+                   if key != "EVIDENCE_LEDGER_PASSWORD"}
+            db = Path(directory) / "never-created.db"
+            result = subprocess.run(
+                [sys.executable, "-m", "evidence_ledger", "--db", str(db),
+                 "init", "--admin", "demo"],
+                stdin=subprocess.DEVNULL, capture_output=True, text=True, env=env,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("EVIDENCE_LEDGER_PASSWORD", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertFalse(db.exists())
+
     def test_end_to_end_cli(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
