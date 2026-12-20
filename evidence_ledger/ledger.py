@@ -63,8 +63,14 @@ def _username(value: str) -> str:
 def _metadata(value: dict[str, str]) -> dict[str, str]:
     if not isinstance(value, dict) or len(value) > 20:
         raise LedgerError("metadata must be an object with at most 20 string entries")
-    return {_text(k, "metadata key", 64): _text(v, "metadata value", 500)
-            for k, v in value.items()}
+    result = {}
+    for key, val in value.items():
+        normalized_key = _text(key, "metadata key", 64)
+        # Chaves distintas na entrada não podem substituir uma à outra após o trim.
+        if normalized_key in result:
+            raise LedgerError("duplicate normalized metadata key")
+        result[normalized_key] = _text(val, "metadata value", 500)
+    return result
 
 
 SCHEMA = """

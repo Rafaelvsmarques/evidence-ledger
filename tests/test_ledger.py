@@ -140,6 +140,12 @@ class LedgerTests(unittest.TestCase):
         with self.assertRaises(LedgerError):
             self.ledger.transfer(self.admin, eid, "Evidence desk", "same")
 
+    def test_duplicate_normalized_metadata_keys_are_rejected(self):
+        with self.assertRaises(LedgerError):
+            self.ledger.register(self.admin, self.source, "Desk", {"case": "first", " case ": "second"})
+        self.assertEqual(self.ledger.list_evidence(self.admin), [])
+        self.assertTrue(self.ledger.verify(self.admin)["valid"])
+
     def test_initialization_refuses_overwrite_and_duplicate_user(self):
         with self.assertRaises(LedgerError):
             Ledger.initialize(self.db, "other", PASSWORD)
