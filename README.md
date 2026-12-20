@@ -1,6 +1,10 @@
 # Evidence Ledger
 
-**PT-BR | [English](#english)**
+[Arquivo de exemplo](examples/fictional-evidence.txt) · [Demonstração](#instalação-e-demonstração) · [English](#english)
+
+### Quem recebeu o arquivo e o que mudou desde a coleta?
+
+Registre o arquivo fictício, transfira a custódia para o laboratório e consulte o histórico. Depois, verifique o arquivo original. A sequência separa duas perguntas importantes na perícia digital — por onde o arquivo passou e se o conteúdo continua íntegro.
 
 Protótipo local de gestão e verificação de evidências **fictícias** criado para demonstrar integridade de arquivos, rastreabilidade, cadeia de custódia e controle de acesso. Não é uma solução pericial homologada e não substitui procedimentos, ferramentas ou validação jurídica.
 
