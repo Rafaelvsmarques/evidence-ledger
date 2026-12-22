@@ -368,7 +368,12 @@ class Ledger:
     def verify_file(self, token: str, evidence_id: str, candidate: str | Path) -> dict:
         self._require(token)
         row = self._record(evidence_id)
-        with Path(candidate).open("rb") as source:
+        candidate = Path(candidate)
+        # PT-BR: Não abra dispositivos ou pipes durante a comparação.
+        # EN: Avoid opening devices or pipes during comparison.
+        if not candidate.is_file():
+            raise LedgerError("select a local regular file")
+        with candidate.open("rb") as source:
             content = source.read(MAX_BYTES + 1)
         if len(content) > MAX_BYTES:
             raise LedgerError("candidate must be at most 10 MiB")
