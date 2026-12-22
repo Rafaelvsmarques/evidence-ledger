@@ -8,6 +8,8 @@ import os
 import sqlite3
 import sys
 
+from typing import Any
+
 from .ledger import Ledger, LedgerError
 
 
@@ -24,6 +26,17 @@ def password(env: str, prompt: str, confirm: bool = False) -> str:
     if confirm and value != getpass.getpass("Confirm password: "):
         raise LedgerError("passwords do not match")
     return value
+
+
+def _unique_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    # PT-BR: Evita perder metadados antes da validação de chaves normalizadas.
+    # EN: Prevents metadata loss before normalized-key validation.
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise LedgerError("duplicate metadata key")
+        result[key] = value
+    return result
 
 
 def parser() -> argparse.ArgumentParser:
@@ -73,8 +86,8 @@ def main(argv: list[str] | None = None) -> int:
                         ledger.add_user(token, args.username, args.role, new_secret)
                         result = {"created": args.username, "role": args.role}
                     case "register":
-                        result = ledger.register(token, args.path, args.custodian,
-                                                 json.loads(args.metadata))
+                        metadata = json.loads(args.metadata, object_pairs_hook=_unique_json_keys)
+                        result = ledger.register(token, args.path, args.custodian, metadata)
                     case "transfer":
                         result = ledger.transfer(token, args.evidence_id, args.to, args.reason)
                     case "list":

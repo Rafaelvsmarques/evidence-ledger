@@ -41,9 +41,9 @@ python -m evidence_ledger --db demo.db --user admin report > report.json
 python -m evidence_ledger --db demo.db --user admin add-user observador --role viewer
 ```
 
-Comandos retornam JSON; código de saída `0` indica sucesso, `1` erro operacional ou autorização negada e `2` uma divergência de integridade em `verify`, `verify-file` ou `report`. No `verify-file`, o resultado compara o candidato com o digest registrado; execute também `verify`.
+Comandos retornam JSON; código de saída `0` indica sucesso, `1` erro operacional ou autorização negada e `2` uma divergência de integridade em `verify`, `verify-file` ou `report`. No `verify-file`, use um arquivo local regular (não um dispositivo ou pipe). O resultado compara o candidato com o digest registrado; execute também `verify`.
 
-Para adicionar metadados, use `--metadata` com objeto JSON de strings (opcional; veja `register --help`). Em automação local, o CI pode fornecer as variáveis `EVIDENCE_LEDGER_PASSWORD` e `EVIDENCE_LEDGER_NEW_PASSWORD` (sem colocá-las em arquivos versionados).
+Para adicionar metadados, use `--metadata` com objeto JSON de strings, sem chaves duplicadas (opcional; veja `register --help`). Em automação local, o CI pode fornecer as variáveis `EVIDENCE_LEDGER_PASSWORD` e `EVIDENCE_LEDGER_NEW_PASSWORD` (sem colocá-las em arquivos versionados).
 
 | Papel | Consultar/relatar/verificar | Registrar/transferir | Criar contas |
 |---|---|---|---|
@@ -110,7 +110,7 @@ python -m evidence_ledger --db demo.db --user admin report > report.json
 python -m unittest discover -s tests -v
 ```
 
-You will be prompted for a password (at least 12 characters). Use `--help` for other commands, including `transfer`, `verify-file`, `history` and `add-user`. For custody operations, supply the recorded evidence UUID. Commands produce JSON; exit status 0 means success, 1 means input/authentication/operation error, and 2 means a verification mismatch. The role matrix above applies equally.
+You will be prompted for a password (at least 12 characters). Use `--help` for other commands, including `transfer`, `verify-file`, `history` and `add-user`. For custody operations, supply the recorded evidence UUID. Commands produce JSON; exit status 0 means success, 1 means input/authentication/operation error, and 2 means a verification mismatch. Use regular local files for `verify-file` and unique string keys for `register --metadata`. The role matrix above applies equally.
 
 All 15 local tests passed on Python 3.12.16, including a real CLI integration test. GitHub CI and Docker configuration are included but were not executed remotely or built in the development environment. No production security assessment has been performed.
 

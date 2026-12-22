@@ -161,6 +161,20 @@ class LedgerTests(unittest.TestCase):
         # A evidência armazenada não é afetada pela alteração do arquivo original.
         self.assertTrue(self.ledger.verify(self.admin)["valid"])
 
+    def test_external_file_comparison_rejects_directory(self):
+        eid = self.register()["id"]
+        with self.assertRaisesRegex(LedgerError, "regular file"):
+            self.ledger.verify_file(self.admin, eid, self.root)
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "named pipe unavailable")
+    def test_external_file_comparison_rejects_fifo_without_opening(self):
+        eid = self.register()["id"]
+        candidate = self.root / "pipe"
+        os.mkfifo(candidate)
+        with patch.object(Path, "open", side_effect=AssertionError("opened special file")):
+            with self.assertRaisesRegex(LedgerError, "regular file"):
+                self.ledger.verify_file(self.admin, eid, candidate)
+
     def test_role_tampering_detected(self):
         self.ledger.add_user(self.admin, "observer", "viewer", PASSWORD)
         self.manipulate_db("UPDATE users SET role='admin' WHERE username='observer'")
@@ -194,6 +208,28 @@ class CliIntegrationTest(unittest.TestCase):
             self.assertIn("EVIDENCE_LEDGER_PASSWORD", result.stderr)
             self.assertNotIn("Traceback", result.stderr)
             self.assertFalse(db.exists())
+
+    def test_cli_rejects_duplicate_metadata_keys_without_mutating_ledger(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            db = root / "ledger.db"
+            source = root / "fake.txt"
+            source.write_bytes(SOURCE)
+            Ledger.initialize(db, "admin", PASSWORD)
+            result = subprocess.run(
+                [sys.executable, "-m", "evidence_ledger", "--db", str(db),
+                 "--user", "admin", "register", str(source), "--custodian", "Desk",
+                 "--metadata", '{"case":"first","case":"second"}'],
+                capture_output=True, text=True, timeout=20,
+                env={**os.environ, "EVIDENCE_LEDGER_PASSWORD": PASSWORD},
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("duplicate metadata key", result.stderr)
+            with Ledger(db) as ledger:
+                token = ledger.authenticate("admin", PASSWORD)
+                self.assertEqual(ledger.list_evidence(token), [])
+                self.assertEqual(ledger.verify(token)["event_count"], 1)
+                self.assertTrue(ledger.verify(token)["valid"])
 
     def test_end_to_end_cli(self):
         with tempfile.TemporaryDirectory() as directory:
