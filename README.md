@@ -138,3 +138,7 @@ Corrigido o encerramento da CLI quando a senha não é fornecida em ambiente aut
 Na validação Windows, a primeira revisão apresentou cancelamento quando NUL foi interpretado como dispositivo de console. O tratamento exige também stderr interativo, e o novo teste de regressão usa timeout. 17 testes passaram localmente no Linux; o resultado Windows depende do workflow deste novo commit.
 
 Consulte o histórico de [GitHub Actions](https://github.com/Rafaelvsmarques/evidence-ledger/actions) para verificar resultados por versão. As evidências locais acima são registros datados; a proteção por âncoras externas e a criptografia permanecem itens de evolução ([issue #1](https://github.com/Rafaelvsmarques/evidence-ledger/issues/1)).
+
+### Experimento de cópia criptografada
+
+[sealed_snapshot.py](evidence_ledger/sealed_snapshot.py) usa AES-GCM e HMAC-SHA256 com chaves independentes, nonce aleatório e escrita exclusiva. Instale `cryptography` no ambiente virtual local; `python -m evidence_ledger.sealed_snapshot self-test` — 2 testes locais aprovados (restauração, adulteração, chave incorreta e não sobrescrita). Com `--help`, veja `init-keys`, `seal` e `restore`. Guarde a chave e a âncora fora do armazenamento da cópia. Limite de 10 MiB; uso apenas sintético. Não protege o banco SQLite ativo, não é trilha externa imutável e não completa o ciclo de chaves. A issue #1 permanece aberta até validação do desenho e integração.
