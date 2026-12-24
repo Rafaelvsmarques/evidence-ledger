@@ -1,6 +1,6 @@
 # Evidence Ledger
 
-[Arquivo de exemplo](examples/fictional-evidence.txt) · [Demonstração](#instalação-e-demonstração) · [English](#english)
+[Arquivo de exemplo](examples/fictional-evidence.txt) · [Demonstração](#instalação-e-demonstração) · [Testes](#testes) · [English](#english)
 
 ### Quem recebeu o arquivo e o que mudou desde a coleta?
 
@@ -17,6 +17,17 @@ Protótipo local de gestão e verificação de evidências **fictícias** criado
 - Verificação de arquivos armazenados, sequência da auditoria, metadados, custódia e papéis; comparação de um arquivo candidato ao hash registrado.
 - Relatório JSON sem bytes da evidência nem hash de senha, pronto para inspeção; nenhum serviço de rede necessário.
 - Rejeição de novas alterações quando a integridade do registro apresenta inconsistências detectáveis.
+
+### Fluxo de trabalho / Workflow
+
+```mermaid
+flowchart LR
+  A[Arquivo fictício] --> B[Registro e SHA-256]
+  B --> C[Custódia e transferências]
+  C --> D[Auditoria encadeada]
+  D --> E[Verificação de integridade]
+  E --> F[Relatório JSON]
+```
 
 ## Instalação e demonstração
 
@@ -119,9 +130,11 @@ The database is not encrypted. Anyone with write access to the SQLite file could
 See [architecture and business use case](docs/ARCHITECTURE.md), [security policy](SECURITY.md), [roadmap](ROADMAP.md), [interview guide](INTERVIEW_GUIDE.md), and [AI-assisted development disclosure](AI_USAGE.md).
 
 
-## Revisão incremental V5 — 19/12/2026
+## Evolução técnica — 19/12/2026
 
 Corrigido o encerramento da CLI quando a senha não é fornecida em ambiente automatizado. O comando informa como usar o terminal ou a variável de ambiente sem expor uma senha nem criar o banco. Regressão incluída: 16 testes locais aprovados. A revisão é técnica e parcial; não representa certificação, auditoria de segurança integral ou autoria exclusivamente humana.
 
 
 Na validação Windows, a primeira revisão apresentou cancelamento quando NUL foi interpretado como dispositivo de console. O tratamento exige também stderr interativo, e o novo teste de regressão usa timeout. 17 testes passaram localmente no Linux; o resultado Windows depende do workflow deste novo commit.
+
+Consulte o histórico de [GitHub Actions](https://github.com/Rafaelvsmarques/evidence-ledger/actions) para verificar resultados por versão. As evidências locais acima são registros datados; a proteção por âncoras externas e a criptografia permanecem itens de evolução ([issue #1](https://github.com/Rafaelvsmarques/evidence-ledger/issues/1)).
